@@ -34,8 +34,8 @@ COPY docker/apache/000-default.conf /etc/apache2/sites-available/000-default.con
 COPY composer.json composer.lock ./
 RUN composer install --optimize-autoloader --no-scripts --no-interaction
 
-COPY package.json ./
-RUN npm ci
+COPY package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 COPY . .
 
