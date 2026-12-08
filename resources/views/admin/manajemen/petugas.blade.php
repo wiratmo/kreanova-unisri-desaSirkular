@@ -150,6 +150,20 @@
       </div>
 
       <div class="flex flex-col gap-1.5">
+        <label for="petugas-bank" class="text-xs font-semibold text-on-surface">Bank Sampah</label>
+        <select id="petugas-bank" name="bank_sampah_id" required
+          class="rounded-2xl border border-outline-variant bg-surface/70 px-4 py-2.5 text-sm text-on-surface focus:border-primary focus:bg-surface-container focus:ring-primary">
+          <option value="">Pilih Bank Sampah</option>
+          @foreach($banks as $bank)
+            <option value="{{ $bank->id }}" @selected(old('bank_sampah_id') == $bank->id)>{{ $bank->nama_bank }}</option>
+          @endforeach
+        </select>
+        @error('bank_sampah_id')
+          <span class="text-xs font-medium text-error">{{ $message }}</span>
+        @enderror
+      </div>
+
+      <div class="flex flex-col gap-1.5">
         <label for="petugas-armada" class="text-xs font-semibold text-on-surface">Kendaraan / Armada</label>
         <input id="petugas-armada" name="armada" value="{{ old('armada') }}" type="text" placeholder="Motor Roda Tiga (AD 4412 AB)"
           class="rounded-2xl border border-outline-variant bg-surface/70 px-4 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:bg-surface-container focus:ring-primary">
@@ -245,6 +259,9 @@
               <td class="px-4 py-4 font-mono text-xs tabular-nums whitespace-nowrap">{{ $p->phone ?? '-' }}</td>
               <td class="px-4 py-4 text-xs font-medium text-on-surface whitespace-nowrap">
                 {{ $p->dusun ? 'Dusun ' . $p->dusun->nama_dusun : '-' }}
+                <span class="block text-[11px] font-normal text-on-surface-variant">
+                  {{ $p->bankSampah?->nama_bank ?? 'Belum terhubung ke bank' }}
+                </span>
               </td>
               <td class="px-4 py-4 text-xs text-on-surface-variant whitespace-nowrap">{{ $p->armada ?? '-' }}</td>
               <td class="px-4 py-4 whitespace-nowrap">
@@ -270,6 +287,7 @@
                     data-phone="{{ $p->phone }}"
                     data-email="{{ $p->email }}"
                     data-dusun="{{ $p->dusun_id }}"
+                    data-bank="{{ $p->bank_sampah_id }}"
                     data-armada="{{ $p->armada }}"
                     data-status="{{ strtolower($p->status) }}"
                     aria-label="Edit data {{ $p->name }}"
@@ -361,6 +379,16 @@
           class="rounded-2xl border border-outline-variant bg-surface/70 px-4 py-2.5 text-sm focus:border-primary focus:bg-surface-container focus:ring-primary">
           @foreach($dusuns as $dusun)
             <option value="{{ $dusun->id }}">Dusun {{ $dusun->nama_dusun }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="edit-petugas-bank" class="text-xs font-semibold text-on-surface">Bank Sampah</label>
+        <select id="edit-petugas-bank" name="bank_sampah_id" required
+          class="rounded-2xl border border-outline-variant bg-surface/70 px-4 py-2.5 text-sm focus:border-primary focus:bg-surface-container focus:ring-primary">
+          <option value="">Pilih Bank Sampah</option>
+          @foreach($banks as $bank)
+            <option value="{{ $bank->id }}">{{ $bank->nama_bank }}</option>
           @endforeach
         </select>
       </div>
@@ -487,6 +515,7 @@
       document.getElementById('edit-petugas-phone').value = d.phone;
       document.getElementById('edit-petugas-email').value = d.email;
       document.getElementById('edit-petugas-dusun').value = d.dusun;
+      document.getElementById('edit-petugas-bank').value = d.bank;
       document.getElementById('edit-petugas-armada').value = d.armada;
       document.getElementById('edit-petugas-status').value = d.status;
       document.getElementById('modal-edit-petugas').showModal();

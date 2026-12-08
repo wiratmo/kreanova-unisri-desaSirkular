@@ -4,22 +4,6 @@
 @section('page-title', 'Monitoring Penjemputan')
 
 @section('content')
-    @if (session('success'))
-        <div role="alert" class="rounded-2xl border border-success/40 bg-success-container p-lg text-body-sm text-on-success-container flex items-center gap-sm">
-            <i data-lucide="check-circle-2" aria-hidden="true" class="w-4 h-4 text-success shrink-0"></i>
-            <span class="font-title">{{ session('success') }}</span>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div role="alert" class="rounded-2xl border border-error/40 bg-error-container p-lg text-body-sm text-on-error-container">
-            <ul class="list-disc pl-lg space-y-xs">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     {{-- 1. KPI CARDS RINGKASAN PENJEMPUTAN --}}
     <section aria-label="Ringkasan statistik penjemputan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-lg items-stretch">

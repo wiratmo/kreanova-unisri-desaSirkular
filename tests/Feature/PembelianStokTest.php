@@ -44,16 +44,16 @@ class PembelianStokTest extends TestCase
             ->get(route('petugas.pengiriman.detail', $scenario['purchase']->id))
             ->assertOk()
             ->assertSee('Rute Bank Sampah ke Mitra')
-            ->assertSee('data-origin-latitude="-7.5000000"')
-            ->assertSee('data-destination-latitude="-7.6000000"')
+            ->assertSeeHtml('data-origin-latitude="-7.5000000"')
+            ->assertSeeHtml('data-destination-latitude="-7.6000000"')
             ->assertSee('Jarak garis lurus');
 
         $this->actingAs($scenario['mitra'])
             ->get(route('mitra.pengiriman.detail', $scenario['purchase']->id))
             ->assertOk()
             ->assertSee('Rute Bank Sampah ke Mitra')
-            ->assertSee('data-origin-longitude="110.7500000"')
-            ->assertSee('data-destination-longitude="110.8000000"')
+            ->assertSeeHtml('data-origin-longitude="110.7500000"')
+            ->assertSeeHtml('data-destination-longitude="110.8000000"')
             ->assertSee('Buka Navigasi Jalan');
     }
 
@@ -579,7 +579,7 @@ class PembelianStokTest extends TestCase
         ]);
     }
 
-    public function test_midtrans_webhook_consumes_reservation_without_mitra_login(): void
+    public function test_midtrans_webhook_marks_payment_paid_without_mitra_login(): void
     {
         config(['midtrans.server_key' => 'test-server-key']);
         $scenario = $this->createPurchaseScenario(availableStock: 1, orderedStock: 2, quantity: 2);
@@ -607,12 +607,16 @@ class PembelianStokTest extends TestCase
             'id' => $scenario['payment']->id,
             'status' => 'paid',
         ]);
+        $this->assertDatabaseHas('pembelian', [
+            'id' => $scenario['purchase']->id,
+            'status' => 'menunggu_persetujuan',
+        ]);
         $this->assertDatabaseHas('stok_sampah', [
             'id' => $scenario['stock']->id,
             'jumlah_tersedia' => 1,
-            'jumlah_dipesan' => 0,
+            'jumlah_dipesan' => 2,
         ]);
-        $this->assertSame(1, MutasiStok::where('referensi_tipe', 'pembelian')
+        $this->assertSame(0, MutasiStok::where('referensi_tipe', 'pembelian')
             ->where('referensi_id', $scenario['purchase']->id)
             ->count());
     }

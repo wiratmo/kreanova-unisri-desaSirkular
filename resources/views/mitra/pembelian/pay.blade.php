@@ -5,27 +5,12 @@
 @section('page-description', 'Selesaikan pembayaran. Pesanan diteruskan ke Pengelola setelah pembayaran diverifikasi.')
 
 @section('content')
-    @if (session('success'))
-        <div role="alert" class="mb-lg p-md rounded-md border border-success/30 bg-success-container text-on-success-container text-body-sm flex items-center gap-sm">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0"></i>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
+    
 
     @if (session('info'))
         <div role="alert" class="mb-lg p-md rounded-md border border-primary/30 bg-primary-container text-primary text-body-sm flex items-center gap-sm">
             <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
             <span>{{ session('info') }}</span>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div role="alert" class="mb-lg p-md rounded-md border border-error/30 bg-error-container text-on-error-container text-body-sm">
-            <ul class="list-disc list-inside space-y-xs">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
         </div>
     @endif
 

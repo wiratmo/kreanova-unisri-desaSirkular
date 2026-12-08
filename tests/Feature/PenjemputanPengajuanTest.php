@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\BankSampah;
 use App\Models\Desa;
+use App\Models\Dusun;
 use App\Models\KategoriSampah;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -91,6 +92,75 @@ class PenjemputanPengajuanTest extends TestCase
         ]);
     }
 
+    public function test_admin_created_petugas_is_linked_to_the_selected_bank(): void
+    {
+        $desa = $this->createDesa();
+        $admin = $this->createUser($desa, null, 'admin', 'admin-uji');
+        $dusun = $this->createDusun($desa, 'Dusun Uji');
+        $bank = $this->createBank($desa, 'Bank Sampah Baru');
+        $masyarakat = $this->createUser($desa, null, 'masyarakat', 'masyarakat-uji');
+
+        $this->actingAs($admin)
+            ->post(route('admin.manajemen.petugas.store'), [
+                'name' => 'Petugas Baru',
+                'username' => 'petugas-baru',
+                'phone' => '081200000000',
+                'email' => 'petugas-baru@desa.test',
+                'dusun_id' => $dusun->id,
+                'bank_sampah_id' => $bank->id,
+                'armada' => 'Motor',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+                'status' => 'aktif',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'username' => 'petugas-baru',
+            'role' => 'petugas',
+            'bank_sampah_id' => $bank->id,
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($masyarakat)
+            ->get(route('masyarakat.penjemputan.create'))
+            ->assertOk()
+            ->assertSee($bank->nama_bank);
+    }
+
+    public function test_admin_can_link_an_existing_petugas_to_a_bank(): void
+    {
+        $desa = $this->createDesa();
+        $admin = $this->createUser($desa, null, 'admin', 'admin-uji');
+        $dusun = $this->createDusun($desa, 'Dusun Uji');
+        $bank = $this->createBank($desa, 'Bank Sampah Tujuan');
+        $masyarakat = $this->createUser($desa, null, 'masyarakat', 'masyarakat-uji');
+        $petugas = $this->createUser($desa, null, 'petugas', 'petugas-tanpa-bank');
+
+        $this->actingAs($admin)
+            ->put(route('admin.manajemen.petugas.update', $petugas->id), [
+                'name' => $petugas->name,
+                'username' => $petugas->username,
+                'phone' => $petugas->phone ?? '081200000001',
+                'email' => $petugas->email,
+                'dusun_id' => $dusun->id,
+                'bank_sampah_id' => $bank->id,
+                'armada' => 'Motor',
+                'status' => 'aktif',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $petugas->id,
+            'bank_sampah_id' => $bank->id,
+        ]);
+
+        $this->actingAs($masyarakat)
+            ->get(route('masyarakat.penjemputan.create'))
+            ->assertOk()
+            ->assertSee($bank->nama_bank);
+    }
+
     private function createDesa(): Desa
     {
         return Desa::create([
@@ -99,6 +169,16 @@ class PenjemputanPengajuanTest extends TestCase
             'kecamatan' => 'Kecamatan Uji',
             'kabupaten' => 'Kabupaten Uji',
             'provinsi' => 'Provinsi Uji',
+            'status' => 'aktif',
+        ]);
+    }
+
+    private function createDusun(Desa $desa, string $nama): Dusun
+    {
+        return Dusun::create([
+            'desa_id' => $desa->id,
+            'nama_dusun' => $nama,
+            'kode_dusun' => 'DUS-'.strtoupper(substr(md5($nama), 0, 6)),
             'status' => 'aktif',
         ]);
     }

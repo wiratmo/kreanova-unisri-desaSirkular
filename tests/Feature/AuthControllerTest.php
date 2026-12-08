@@ -20,7 +20,7 @@ class AuthControllerTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
-        $response->assertSee('Dusun Domisili');
+        $response->assertSee('Dusun domisili');
         $response->assertSee('Dusun Gandu');
         $response->assertSee('name="dusun_id"', false);
         $response->assertDontSee('Desa Domisili');
@@ -190,7 +190,7 @@ class AuthControllerTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
-        $response->assertSee('Email atau Username');
+        $response->assertSee('Username atau email');
         $response->assertSee('name="login"', false);
     }
 

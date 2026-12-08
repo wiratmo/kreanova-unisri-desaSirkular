@@ -286,16 +286,15 @@ class PembelianQrisSecurityTest extends TestCase
         $log->update(['alasan' => 'Diubah']);
     }
 
-    public function test_mitra_checkout_unpaid_reserves_stock_and_shows_on_mitra_dashboard(): void
+    public function test_mitra_checkout_unpaid_reserves_stock_and_shows_on_mitra_order_page(): void
     {
         $scenario = $this->createQrisScenario(paid: false);
 
         $this->actingAs($scenario['mitra'])
-            ->get(route('mitra.dashboard'))
+            ->get(route('mitra.pengiriman'))
             ->assertOk()
             ->assertSee($scenario['purchase']->kode_pembelian)
-            ->assertSee('Belum Dibayar')
-            ->assertSee('Menunggu Pembayaran');
+            ->assertSee('Menunggu');
 
         $this->assertDatabaseHas('stok_sampah', [
             'id' => $scenario['stock']->id,

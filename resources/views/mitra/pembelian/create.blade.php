@@ -5,15 +5,7 @@
 @section('page-description', 'Pilih unit bank sampah, metode pembayaran (QRIS atau Tunai), dan tentukan jumlah berat masing-masing kategori.')
 
 @section('content')
-    @if ($errors->any())
-        <div role="alert" class="mb-lg p-md rounded-md border border-error/30 bg-error-container text-on-error-container text-body-sm">
-            <ul class="list-disc list-inside space-y-xs">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+   
 
     <form action="{{ route('mitra.pembelian.store') }}" method="POST" class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
         @csrf

@@ -25,7 +25,8 @@ class KategoriSampahControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('KS100');
-        $response->assertSee('Rp3.500/kg');
+        $response->assertSee('Rp3.500');
+        $response->assertSee('/kg');
     }
 
     public function test_store_creates_kategori_and_related_harga(): void

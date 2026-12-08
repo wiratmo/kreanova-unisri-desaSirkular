@@ -93,7 +93,7 @@ class TugasPetugasTest extends TestCase
         $this->actingAs($scenario['petugas'])
             ->get(route('petugas.berlangsung.index', $request->id))
             ->assertOk()
-            ->assertSee('Sampah sudah dijemput, lanjut ke Bank Sampah')
+            ->assertSee('Sampah Sudah Dijemput, Lanjut ke Bank Sampah')
             ->assertSee('data-destination-label="Lokasi Masyarakat"', false);
 
         $this->actingAs($scenario['petugas'])
@@ -278,7 +278,7 @@ class TugasPetugasTest extends TestCase
             ->get(route('petugas.daftar-tugas'))
             ->assertOk()
             ->assertDontSee('Status Petugas Anda belum tersedia.')
-            ->assertSee('Ambil tugas');
+            ->assertSee('Ambil Tugas');
 
         $this->assertDatabaseHas('users', [
             'id' => $scenario['petugas']->id,

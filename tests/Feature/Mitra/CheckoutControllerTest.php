@@ -29,7 +29,7 @@ class CheckoutControllerTest extends TestCase
             ->assertSee('Bank Sampah Uji')
             ->assertSee('Bank Sampah Uji Dua')
             ->assertSee('Informasi Mitra')
-            ->assertSee('Pembayaran tidak dilakukan pada tahap ini.')
+            ->assertSee('Produk dikelompokkan menurut Bank Sampah.')
             ->assertSee('Rp200')
             ->assertSee('Rp300');
 
@@ -48,27 +48,19 @@ class CheckoutControllerTest extends TestCase
         $checkoutKey = (string) $checkoutResponse->viewData('checkoutKey');
         $this->assertNotEmpty($checkoutKey);
         $scenario['price']->update(['harga_per_kg' => 150]);
-        $otherMitra = User::factory()->create([
-            'role' => 'mitra',
-            'status' => 'aktif',
-        ]);
 
         $this->from(route('mitra.checkout.index'))
-            ->post(route('mitra.checkout.store'), [
-                'checkout_key' => $checkoutKey,
-                'mitra_id' => $otherMitra->id,
-                'items' => [
-                    ['stock_id' => $scenario['stock']->id, 'quantity' => '999.00', 'price_per_kg' => 1],
-                ],
-                'total' => 1,
-                'bank_sampah_id' => $scenario['other_bank']->id,
-                'metode_pembayaran' => 'qris',
-            ])
-            ->assertRedirect(route('mitra.checkout.index'));
+            ->post(route('mitra.checkout.store'), ['checkout_key' => $checkoutKey])
+            ->assertRedirect(route('mitra.checkout.payment'));
+
+        $this->post(route('mitra.checkout.payment.store'), [
+            'checkout_key' => $checkoutKey,
+            'metode_pembayaran' => 'tunai',
+        ])->assertRedirect();
 
         $this->assertDatabaseCount('pembelian', 2);
         $this->assertDatabaseCount('detail_pembelian', 2);
-        $this->assertDatabaseCount('pembayaran_pembelian', 0);
+        $this->assertDatabaseCount('pembayaran_pembelian', 2);
 
         $firstPurchase = Pembelian::query()->where('bank_sampah_id', $scenario['bank']->id)->firstOrFail();
         $secondPurchase = Pembelian::query()->where('bank_sampah_id', $scenario['other_bank']->id)->firstOrFail();
@@ -76,8 +68,8 @@ class CheckoutControllerTest extends TestCase
         $this->assertNotSame($firstPurchase->kode_pembelian, $secondPurchase->kode_pembelian);
         $this->assertSame((int) $scenario['mitra']->id, (int) $firstPurchase->mitra_id);
         $this->assertSame((int) $scenario['mitra']->id, (int) $secondPurchase->mitra_id);
-        $this->assertSame('menunggu', $firstPurchase->status);
-        $this->assertSame('belum_dipilih', $firstPurchase->metode_pembayaran);
+        $this->assertSame('menunggu_pembayaran', $firstPurchase->status);
+        $this->assertSame('tunai', $firstPurchase->metode_pembayaran);
         $this->assertSame('2.00', $firstPurchase->total_berat);
         $this->assertSame('300.00', $firstPurchase->total_harga);
         $this->assertSame('3.00', $secondPurchase->total_berat);
@@ -86,22 +78,23 @@ class CheckoutControllerTest extends TestCase
         $this->assertSame('150.00', $firstPurchase->detailPembelian->sole()->harga_per_kg);
         $this->assertSame('450.00', $secondPurchase->detailPembelian->sole()->subtotal);
 
+        $this->assertDatabaseHas('pembayaran_pembelian', [
+            'pembelian_id' => $firstPurchase->id,
+            'gateway' => 'manual',
+            'metode_pembayaran' => 'tunai',
+            'status' => 'menunggu_verifikasi',
+        ]);
+
         $this->assertDatabaseHas('stok_sampah', [
             'id' => $scenario['stock']->id,
-            'jumlah_tersedia' => 10,
-            'jumlah_dipesan' => 0,
+            'jumlah_tersedia' => 8,
+            'jumlah_dipesan' => 2,
         ]);
         $this->assertDatabaseHas('stok_sampah', [
             'id' => $scenario['other_stock']->id,
-            'jumlah_tersedia' => 10,
-            'jumlah_dipesan' => 0,
+            'jumlah_tersedia' => 7,
+            'jumlah_dipesan' => 3,
         ]);
-
-        $this->get(route('mitra.checkout.index'))
-            ->assertOk()
-            ->assertSee('Pengajuan berhasil disimpan')
-            ->assertSee($firstPurchase->kode_pembelian)
-            ->assertSee($secondPurchase->kode_pembelian);
 
         $this->getJson(route('mitra.cart.index'))
             ->assertOk()
@@ -141,7 +134,14 @@ class CheckoutControllerTest extends TestCase
 
         $this->from(route('mitra.checkout.index'))
             ->post(route('mitra.checkout.store'), ['checkout_key' => $checkoutKey])
-            ->assertRedirect(route('mitra.checkout.index'))
+            ->assertRedirect(route('mitra.checkout.payment'));
+
+        $this->from(route('mitra.checkout.payment'))
+            ->post(route('mitra.checkout.payment.store'), [
+                'checkout_key' => $checkoutKey,
+                'metode_pembayaran' => 'tunai',
+            ])
+            ->assertRedirect(route('mitra.checkout.payment'))
             ->assertSessionHasErrors('items');
 
         $this->assertDatabaseCount('pembelian', 1);
@@ -199,7 +199,7 @@ class CheckoutControllerTest extends TestCase
         $this->actingAs($scenario['mitra'])
             ->get(route('mitra.dashboard'))
             ->assertOk()
-            ->assertSee('Stok: 4,00 kg');
+            ->assertSee('Stok 4,0 kg');
 
         $this->get(route('mitra.katalog.index'))
             ->assertOk()
@@ -216,7 +216,15 @@ class CheckoutControllerTest extends TestCase
         $this->assertNotEmpty($checkoutKey);
 
         $this->post(route('mitra.checkout.store'), ['checkout_key' => $checkoutKey])
-            ->assertRedirect(route('mitra.checkout.index'));
+            ->assertRedirect(route('mitra.checkout.payment'));
+
+        $this->post(route('mitra.checkout.payment.store'), [
+            'checkout_key' => $checkoutKey,
+            'metode_pembayaran' => 'tunai',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('pembelian', 1);
+        $this->assertDatabaseCount('detail_pembelian', 1);
 
         $this->withSession([
             'mitra_cart.'.$scenario['mitra']->id => [
@@ -227,10 +235,14 @@ class CheckoutControllerTest extends TestCase
                 ],
             ],
             'mitra_checkout_key.'.$scenario['mitra']->id => $checkoutKey,
+            'mitra_checkout_pending_key.'.$scenario['mitra']->id => $checkoutKey,
         ])
-            ->from(route('mitra.checkout.index'))
-            ->post(route('mitra.checkout.store'), ['checkout_key' => $checkoutKey])
-            ->assertRedirect(route('mitra.checkout.index'));
+            ->from(route('mitra.checkout.payment'))
+            ->post(route('mitra.checkout.payment.store'), [
+                'checkout_key' => $checkoutKey,
+                'metode_pembayaran' => 'tunai',
+            ])
+            ->assertRedirect();
 
         $this->assertDatabaseCount('pembelian', 1);
         $this->assertDatabaseCount('detail_pembelian', 1);

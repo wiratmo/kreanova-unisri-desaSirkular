@@ -151,7 +151,7 @@ class ProfileTest extends TestCase
         $this->actingAs($user)
             ->get(route('mitra.profil'))
             ->assertOk()
-            ->assertSee('Akun Mitra')
+            ->assertSee('Akun Penanggung Jawab')
             ->assertSee('Informasi Perusahaan')
             ->assertSee('Lokasi Gudang')
             ->assertSee($user->name)

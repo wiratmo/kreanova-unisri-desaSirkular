@@ -251,8 +251,8 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="flex flex-col gap-1.5">
           <label for="input-kategori-harga" class="text-xs font-semibold text-on-surface">Harga Standar (Rp)</label>
-          <input id="input-kategori-harga" name="harga_per_kg" type="number" required min="0" step="1"
-            placeholder="3500"
+          <input id="input-kategori-harga" name="harga_per_kg" type="text" inputmode="numeric" required autocomplete="off"
+            placeholder="3.500"
             class="rounded-2xl border border-outline-variant bg-surface/70 px-4 py-2.5 text-sm font-mono focus:border-primary focus:bg-surface-container focus:ring-primary">
         </div>
         <div class="flex flex-col gap-1.5">
@@ -339,7 +339,25 @@
         const file = event.target.files && event.target.files[0];
         setPreviewKategoriGambar(file ? URL.createObjectURL(file) : '');
       });
+
+      const hargaInput = document.getElementById('input-kategori-harga');
+
+      hargaInput?.addEventListener('input', () => {
+        hargaInput.value = formatHargaKategori(hargaInput.value);
+      });
+
+      document.getElementById('form-kategori')?.addEventListener('submit', () => {
+        if (hargaInput) {
+          hargaInput.value = hargaInput.value.replace(/\D/g, '');
+        }
+      });
     });
+
+    function formatHargaKategori(value) {
+      const digits = String(value ?? '').replace(/\D/g, '');
+
+      return digits === '' ? '' : new Intl.NumberFormat('id-ID').format(Number(digits));
+    }
 
     function setPreviewKategoriGambar(url) {
       const preview = document.getElementById('preview-kategori-gambar');
@@ -401,7 +419,10 @@
       document.getElementById('modal-kategori-title').textContent = 'Edit Kategori';
       document.getElementById('input-kategori-nama').value = btn.dataset.nama;
       document.getElementById('input-kategori-kode').value = btn.dataset.kode;
-      document.getElementById('input-kategori-harga').value = btn.dataset.harga;
+      const harga = Number(btn.dataset.harga);
+      document.getElementById('input-kategori-harga').value = btn.dataset.harga && Number.isFinite(harga)
+        ? formatHargaKategori(Math.round(harga))
+        : '';
       document.getElementById('input-kategori-satuan').value = btn.dataset.satuan;
       document.getElementById('select-kategori-status').value = btn.dataset.status;
       document.getElementById('input-kategori-deskripsi').value = btn.dataset.deskripsi;

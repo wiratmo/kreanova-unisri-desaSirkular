@@ -123,7 +123,7 @@ class DataMasterController extends Controller
             'phone' => 'required|string|max:20',
             'email' => 'required|email|max:150|unique:users,email',
             'dusun_id' => 'required|exists:dusun,id',
-            'bank_sampah_id' => 'nullable|exists:bank_sampah,id',
+            'bank_sampah_id' => 'required|exists:bank_sampah,id',
             'armada' => 'nullable|string|max:100',
             'password' => 'required|string|min:8|confirmed',
             'status' => 'required|in:aktif,nonaktif',
@@ -138,7 +138,7 @@ class DataMasterController extends Controller
         $petugas = User::create([
             'desa_id' => $desa->id,
             'dusun_id' => $validated['dusun_id'],
-            'bank_sampah_id' => $validated['bank_sampah_id'] ?? null,
+            'bank_sampah_id' => $validated['bank_sampah_id'],
             'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'],
@@ -167,6 +167,7 @@ class DataMasterController extends Controller
             'phone' => 'required|string|max:20',
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
             'dusun_id' => 'required|exists:dusun,id',
+            'bank_sampah_id' => 'required|exists:bank_sampah,id',
             'armada' => 'nullable|string|max:100',
             'status' => 'required|in:aktif,nonaktif',
         ]);
@@ -179,6 +180,7 @@ class DataMasterController extends Controller
                 'phone' => $validated['phone'],
                 'email' => $validated['email'],
                 'dusun_id' => $validated['dusun_id'],
+                'bank_sampah_id' => $validated['bank_sampah_id'],
                 'armada' => $validated['armada'] ?? null,
                 'status' => $validated['status'],
             ]);

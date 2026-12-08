@@ -5,13 +5,6 @@
 @section('page-description', 'Periksa pengajuan warga desa, proses pembayaran, dan konfirmasi uang telah diberikan.')
 
 @section('content')
-    @if (session('success'))
-        <div role="status" class="mb-lg rounded-md border border-success/30 bg-success-container p-md text-body-sm text-on-success-container">
-            {{ session('success') }}
-        </div>
-    @endif
-
-   
 
     <section class="mb-lg grid grid-cols-1 gap-md sm:grid-cols-3">
         <article class="rounded-md border border-outline-variant bg-surface-container p-lg">

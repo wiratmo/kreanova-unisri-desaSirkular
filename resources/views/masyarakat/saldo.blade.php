@@ -13,13 +13,7 @@
         ];
     @endphp
 
-    @if (session('success'))
-        <div role="status" class="rounded-2xl border border-success/40 bg-success-container p-lg text-body-sm text-on-success-container flex items-center gap-sm">
-            <i data-lucide="check-circle-2" aria-hidden="true" class="w-4 h-4 text-success shrink-0"></i>
-            <span class="font-title">{{ session('success') }}</span>
-        </div>
-    @endif
-
+   
    
 
     {{-- 1. RINGKASAN SALDO & STATISTIK --}}

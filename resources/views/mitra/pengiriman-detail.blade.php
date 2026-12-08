@@ -400,12 +400,12 @@
                         </span>
                     </div>
 
-                    <form action="{{ route('mitra.pengiriman.konfirmasi', $pembelian->id) }}"
-                        method="POST"
-                        onsubmit="return confirm('Apakah barang benar-benar sudah diterima?')">
+                    <form id="form-konfirmasi-terima" action="{{ route('mitra.pengiriman.konfirmasi', $pembelian->id) }}"
+                        method="POST">
                         @csrf
 
-                        <button type="submit"
+                        <button type="button"
+                            onclick="document.getElementById('modal-konfirmasi-terima').showModal()"
                             class="w-full inline-flex items-center justify-center gap-sm py-md px-lg rounded bg-success text-on-success hover:opacity-95 font-label text-label-lg cursor-pointer transition">
                             <i data-lucide="check-circle" class="w-5 h-5"></i>
                             <span>Konfirmasi Barang Diterima</span>
@@ -458,6 +458,46 @@
     @endif
         </div>
     </div>
+
+    {{-- Modal Konfirmasi Penerimaan Barang --}}
+    <dialog id="modal-konfirmasi-terima" role="alertdialog" aria-labelledby="modal-konfirmasi-terima-title"
+        aria-describedby="modal-konfirmasi-terima-desc"
+        class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-outline-variant bg-surface-container p-0 text-on-surface shadow-xl backdrop:bg-primary-deep/40">
+        <div class="p-xl">
+            <div class="flex items-start gap-md">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-container text-on-success-container" aria-hidden="true">
+                    <i data-lucide="package-check" class="w-5 h-5"></i>
+                </span>
+
+                <div class="min-w-0 flex-1">
+                    <h2 id="modal-konfirmasi-terima-title" class="font-headline text-lg font-bold text-on-surface">
+                        Konfirmasi Barang Diterima?
+                    </h2>
+                    <p id="modal-konfirmasi-terima-desc" class="mt-xs font-body text-sm text-on-surface-variant">
+                        Pastikan barang dari {{ $namaBank }} sudah benar-benar Anda terima. Status pesanan akan berubah menjadi selesai dan tidak dapat dibatalkan.
+                    </p>
+                </div>
+
+                <button type="button" onclick="document.getElementById('modal-konfirmasi-terima').close()"
+                    aria-label="Tutup dialog"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="mt-xl flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
+                <button type="button" onclick="document.getElementById('modal-konfirmasi-terima').close()"
+                    class="inline-flex min-h-11 items-center justify-center rounded-lg border border-outline-variant bg-surface-container px-lg py-sm font-body text-sm font-semibold text-on-surface hover:bg-surface">
+                    Batal
+                </button>
+                <button type="submit" form="form-konfirmasi-terima"
+                    class="inline-flex min-h-11 items-center justify-center gap-sm rounded-lg bg-success px-lg py-sm font-body text-sm font-semibold text-on-success hover:opacity-90">
+                    <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
+                    Ya, Konfirmasi
+                </button>
+            </div>
+        </div>
+    </dialog>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
